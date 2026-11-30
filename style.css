@@ -347,6 +347,16 @@ button:disabled {
   top: var(--title-offset);
 }
 
+.slide-title-hebrew {
+  color: #242051;
+  font-size: 1.5em;
+  text-shadow: 0 3px 0 #969495, 0 7px 12px rgba(0, 0, 0, 0.45);
+}
+
+.slide-title-latin {
+  font-size: 1.1em;
+}
+
 .slide-logo {
   position: absolute;
   top: clamp(12px, 2vw, 26px);

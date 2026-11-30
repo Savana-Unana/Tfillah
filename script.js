@@ -948,7 +948,16 @@ const resolveActiveHolidays = async () => {
 
 const setSlideTitle = (titleText) => {
   const title = toText(titleText);
-  slideTitleElement.textContent = title;
+  const scriptRuns = /(\p{Script=Hebrew}+|(?:\p{Script=Latin}\p{Mark}*)+)/u;
+  const titleParts = title.split(scriptRuns).map((part, index) => {
+    if (index % 2 === 0) return part;
+
+    const span = document.createElement("span");
+    span.className = /^\p{Script=Hebrew}/u.test(part) ? "slide-title-hebrew" : "slide-title-latin";
+    span.textContent = part;
+    return span;
+  });
+  slideTitleElement.replaceChildren(...titleParts);
   setDisplay(slideTitleElement, !!title);
 };
 
