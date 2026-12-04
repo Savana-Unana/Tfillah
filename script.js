@@ -44,6 +44,12 @@ let activeAudioSlideKey = "";
 const savedStateStorageKey = "tfillahSlideshowState";
 const parshaApiBaseUrl = "https://www.hebcal.com/hebcal";
 const holidayApiBaseUrl = "https://www.hebcal.com/hebcal";
+const holidayLocation = {
+  geo: "geoname",
+  geonameid: "4164138",
+  timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone || "America/New_York"
+};
+let holidayItemsPromise = null;
 
 let siddurSettings = {
   siddur1: { ashkenazi: "", sephardic: "" },
@@ -81,6 +87,7 @@ const parshaNameAliases = {
   Vaetchanan: "Va'etchanan"
 };
 const hanukkahTorahNameByHolidayTitle = {
+  "chanukah: 1 candle": "Chanukah Day 1",
   "chanukah: 2 candles": "Chanukah Day 1",
   "chanukah: 3 candles": "Chanukah Day 2",
   "chanukah: 4 candles": "Chanukah Day 3",
@@ -89,6 +96,7 @@ const hanukkahTorahNameByHolidayTitle = {
   "chanukah: 7 candles": "Chanukah Day 6",
   "chanukah: 8 candles": "Chanukah Day 7",
   "chanukah: 8th day": "Chanukah Day 8",
+  "hanukkah: 1 candle": "Chanukah Day 1",
   "hanukkah: 2 candles": "Chanukah Day 1",
   "hanukkah: 3 candles": "Chanukah Day 2",
   "hanukkah: 4 candles": "Chanukah Day 3",
@@ -700,6 +708,61 @@ const addDays = (date, days) => {
   return nextDate;
 };
 
+const shiftApiDate = (dateText, days) => {
+  const date = new Date(`${dateText}T12:00:00Z`);
+  date.setUTCDate(date.getUTCDate() + days);
+  return date.toISOString().slice(0, 10);
+};
+
+const getLocalDate = (date) =>
+  new Intl.DateTimeFormat("en-CA", {
+    timeZone: holidayLocation.timeZone,
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit"
+  }).format(date);
+
+const getLocalWeekday = (date) =>
+  new Intl.DateTimeFormat("en-US", {
+    timeZone: holidayLocation.timeZone,
+    weekday: "long"
+  }).format(date).toLowerCase();
+
+const getMiamiHolidayItems = async () => {
+  if (holidayItemsPromise) return holidayItemsPromise;
+
+  const effectiveNow = getEffectiveNow();
+  const date = getLocalDate(effectiveNow);
+  const start = shiftApiDate(date, -2);
+  const end = shiftApiDate(date, 2);
+  const requestUrl = `${holidayApiBaseUrl}?v=1&cfg=json&start=${start}&end=${end}&maj=on&min=on&mod=on&nx=on&mf=on&ss=on&c=off&geo=${holidayLocation.geo}&geonameid=${holidayLocation.geonameid}&M=on&s=off`;
+
+  holidayItemsPromise = fetch(requestUrl)
+    .then((response) => {
+      if (!response.ok) throw new Error(`Holiday lookup failed with status ${response.status}`);
+      return response.json();
+    })
+    .then((data) => (Array.isArray(data?.items) ? data.items : []))
+    .catch((error) => {
+      holidayItemsPromise = null;
+      throw error;
+    });
+
+  return holidayItemsPromise;
+};
+
+const getStartedHolidayItems = async () => {
+  const now = getEffectiveNow();
+  const activeWindowStart = new Date(now.getTime() - 26 * 60 * 60 * 1000);
+  const items = await getMiamiHolidayItems();
+  return items
+    .filter((item) => {
+      const timestamp = new Date(item?.date);
+      return !Number.isNaN(timestamp.getTime()) && timestamp <= now && timestamp >= activeWindowStart;
+    })
+    .sort((a, b) => new Date(a.date) - new Date(b.date));
+};
+
 const normalizeDateOverride = (value) => {
   const match = toText(value).match(/^(\d{4})-(\d{1,2})-(\d{1,2})$/);
   if (!match) return "";
@@ -782,42 +845,34 @@ const resolveCurrentParsha = async () => {
 };
 
 const resolveCurrentTorahReading = async () => {
-  const today = getEffectiveNow();
-  const date = formatDateForApi(today);
-  const requestUrl = `${holidayApiBaseUrl}?v=1&cfg=json&start=${date}&end=${date}&maj=on&min=on&mod=on&nx=on&mf=on&ss=off&c=off&geo=none&M=on&s=off`;
-
   try {
-    const response = await fetch(requestUrl);
-    if (response.ok) {
-      const data = await response.json();
-      const items = Array.isArray(data?.items) ? data.items : [];
-      const hanukkahItem = items.find((item) => {
-        const title = normalizeHolidayTitle(item?.title || item?.title_orig);
-        return title.includes("chanukah") || title.includes("hanukkah");
-      });
+    const items = await getStartedHolidayItems();
+    const hanukkahItem = [...items].reverse().find((item) => {
+      const title = normalizeHolidayTitle(item?.title || item?.title_orig);
+      return title.includes("chanukah") || title.includes("hanukkah");
+    });
 
-      if (hanukkahItem) {
-        const holidayTitle = normalizeHolidayTitle(hanukkahItem?.title || hanukkahItem?.title_orig);
-        const hanukkahName = hanukkahTorahNameByHolidayTitle[holidayTitle];
-        const matchedEntry = hanukkahName ? findParshaEntryByName(hanukkahName) : null;
+    if (hanukkahItem) {
+      const holidayTitle = normalizeHolidayTitle(hanukkahItem?.title || hanukkahItem?.title_orig);
+      const hanukkahName = hanukkahTorahNameByHolidayTitle[holidayTitle];
+      const matchedEntry = hanukkahName ? findParshaEntryByName(hanukkahName) : null;
 
-        if (matchedEntry) {
-          return {
-            entry: matchedEntry,
-            label: matchedEntry.name
-          };
-        }
+      if (matchedEntry) {
+        return {
+          entry: matchedEntry,
+          label: matchedEntry.name
+        };
       }
+    }
 
-      const isRoshChodesh = items.some((item) => normalizeHolidayTitle(item?.title || item?.title_orig) === "rosh chodesh");
-      if (isRoshChodesh) {
-        const matchedEntry = findParshaEntryByName("Rosh Chodesh");
-        if (matchedEntry) {
-          return {
-            entry: matchedEntry,
-            label: matchedEntry.name
-          };
-        }
+    const isRoshChodesh = items.some((item) => normalizeHolidayTitle(item?.title || item?.title_orig) === "rosh chodesh");
+    if (isRoshChodesh) {
+      const matchedEntry = findParshaEntryByName("Rosh Chodesh");
+      if (matchedEntry) {
+        return {
+          entry: matchedEntry,
+          label: matchedEntry.name
+        };
       }
     }
   } catch {
@@ -836,19 +891,10 @@ const normalizeHolidayTitle = (value) =>
 
 const resolveActiveHolidays = async () => {
   const today = getEffectiveNow();
-  const date = formatDateForApi(today);
-  const monthDay = formatMonthDay(today);
-  const requestUrl = `${holidayApiBaseUrl}?v=1&cfg=json&start=${date}&end=${date}&maj=on&min=on&mod=on&nx=on&mf=on&ss=off&c=off&geo=none&M=on&s=off`;
-
-  const response = await fetch(requestUrl);
-  if (!response.ok) {
-    throw new Error(`Holiday lookup failed with status ${response.status}`);
-  }
-
-  const data = await response.json();
-  const items = Array.isArray(data?.items) ? data.items : [];
+  const monthDay = getLocalDate(today).slice(5);
+  const items = await getStartedHolidayItems();
   const nextHolidayFlags = createEmptyHolidayFlags();
-  nextHolidayFlags.shabbat = today.getDay() === 6;
+  nextHolidayFlags.shabbat = getLocalWeekday(today) === "saturday";
   const holidayTerms = [
     "chanukah",
     "hanukkah",
