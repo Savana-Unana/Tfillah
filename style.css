@@ -252,14 +252,14 @@ button:disabled {
 }
 
 .slide-canvas .slide-title.is-parsha-reading {
-  top: 145px;
+  top: 60px !important;
   left: 50%;
-  width: 780px;
-  max-width: 780px;
-  max-height: 140px;
-  font-size: 52px;
+  width: min(92%, 1500px);
+  max-width: 1500px;
+  max-height: 220px;
+  font-size: 46px;
   line-height: 1.12;
-  white-space: normal;
+  white-space: pre-line;
   overflow-wrap: anywhere;
   text-overflow: clip;
 }
@@ -309,10 +309,35 @@ button:disabled {
 }
 
 #slideImage {
-  width: 100%;
-  height: 100%;
+  position: absolute;
+  top: 12%;
+  left: 15%;
+  width: 70%;
+  height: 76%;
   object-fit: contain;
+  z-index: 2;
+  pointer-events: none;
   transition: opacity 250ms ease;
+}
+
+#slideImage.is-barechu {
+  transform: scale(2);
+}
+
+#slideImage.is-small-overlay {
+  transform: scale(1.25);
+}
+
+#slideImage.is-kedusha {
+  top: -4.5%;
+  transform: scale(1.5);
+  transform-origin: center top;
+}
+
+#slideImage.is-amidah {
+  top: -4.5%;
+  transform: scale(1.4);
+  transform-origin: center top;
 }
 
 .slide-title {

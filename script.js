@@ -14,6 +14,7 @@ const slideLogoElement = getById("slideLogo");
 const slideshowElement = getById("slideshow");
 const slideCanvasElement = getById("slideCanvas");
 const slideBackgroundElements = [getById("slideBackgroundA"), getById("slideBackgroundB")];
+const slideBackgroundVideoElement = getById("slideBackgroundVideo");
 
 const siddurSlot1Element = getById("siddur1");
 const siddurSlot4Element = getById("siddur4");
@@ -72,7 +73,9 @@ let activeHolidayFlags = {
   fools: false,
   holiday: false,
   hallel: false,
-  belated: false
+  belated: false,
+  yomYerushalayim: false,
+  yomHaatzmaut: false
 };
 const parshaNameAliases = {
   Vaera: "Va'era",
@@ -324,10 +327,31 @@ const getRequestedHolidayKeys = (entry) => {
 };
 
 const isHolidayEntryActive = (entry) => {
-  const requestedHolidayKeys = getRequestedHolidayKeys(entry);
-  if (activeHolidayFlags.shabbat) {
-    return requestedHolidayKeys.some((rule) => rule.key === "shabbat" && !rule.negated);
+  const availability = toText(entry?.availability).toUpperCase();
+  const isSaturday = currentDayId === "saturday" || activeHolidayFlags.shabbat;
+  if (isSaturday) return availability === "S";
+
+  if (availability) {
+    const isHoliday = activeHolidayFlags.holiday;
+    const isWeekday = currentDayId;
+    if (availability === "A") return true;
+    if (availability === "J" || availability === "T") {
+      return isWeekday === "monday" || isWeekday === "thursday" || isHoliday;
+    }
+    if (availability === "N") {
+      return ["sunday", "tuesday", "wednesday", "friday"].includes(isWeekday);
+    }
+    if (availability === "F") return isWeekday === "friday";
+    if (availability === "H") return isHoliday;
+    if (availability === "P") return activeHolidayFlags.purim;
+    if (availability === "C") return activeHolidayFlags.chanukah;
+    if (availability === "R") return activeHolidayFlags.roshChodesh;
+    if (availability === "Y") return activeHolidayFlags.yomYerushalayim;
+    if (availability === "G") return activeHolidayFlags.yomHaatzmaut;
+    if (availability === "S") return false;
   }
+
+  const requestedHolidayKeys = getRequestedHolidayKeys(entry);
   if (!requestedHolidayKeys.length) return true;
   return requestedHolidayKeys.every((rule) =>
     rule.negated ? !activeHolidayFlags[rule.key] : !!activeHolidayFlags[rule.key]
@@ -339,8 +363,6 @@ const getBaseSlidesForCurrentSelection = () => {
     ? "monday"
     : currentDayId === "sunday"
     ? "tuesday"
-    : currentDayId === "saturday"
-    ? "monday"
     : currentDayId;
 
   return getComboEntries(slideCombos, currentSetId, templateDayId)
@@ -354,7 +376,7 @@ const getLabelById = (options, id) => options.find((option) => option.id === id)
 
 const normalizeSlideEntry = (entry) => {
   if (Array.isArray(entry)) {
-    return { slides: entry, background: "", name: "", title: "", logo: undefined, details: "", url: "", audio: "" };
+    return { slides: entry, background: "", overlay: "", name: "", title: "", logo: undefined, details: "", url: "", audio: "" };
   }
 
   if (entry && typeof entry === "object") {
@@ -367,6 +389,7 @@ const normalizeSlideEntry = (entry) => {
     return {
       slides,
       background: entry.background || "",
+      overlay: toText(entry.overlay || entry.image || entry.overlayImage),
       backgroundPageNumber: toText(entry.backgroundPageNumber),
       name: entry.name || "",
       title: entry.title || "",
@@ -377,11 +400,58 @@ const normalizeSlideEntry = (entry) => {
     };
   }
 
-  return { slides: [entry], background: "", name: "", title: "", logo: undefined, details: "", url: "", audio: "" };
+  return { slides: [entry], background: "", overlay: "", name: "", title: "", logo: undefined, details: "", url: "", audio: "" };
 };
 
-const getBackgroundForEntry = (entry) =>
-  entry?.background || dropdownBackgroundById[currentDayId] || buttonBackgroundById[currentSetId] || "";
+const namedBackgrounds = {
+  "Blessing on Torah": "BlessingBook.png",
+  "Daily Blessings": "SunHorizon.png",
+  "Baruch Sh’amar": "Space.png",
+  "Mizmor Letoda": "ThankYou.png",
+  Ashrei: "Hands.png",
+  "Haleluyah #1": "Blharp.png",
+  "Haleluyah #3": "Blharp.png",
+  "Haleluyah #5": "Blharp.png",
+  "Vayevarech David": "OpenBook.png",
+  "Az Yashir": "Tsunami.png",
+  Yishtabach: "Yishtabash.png",
+  Kadish: "LightShow.png",
+  Barechu: "LightShow.png",
+  "Yotzer Ohr": "LightShow.png",
+  Kadosh: "LightShow.png",
+  Baruch: "LightShow.png",
+  "Birchot Kiryat Shema": "Mountain.png",
+  "Sh’ma Yisrael": "Banner.png",
+  Veyatziv: "Pyramid.png",
+  Amidah: "Kotel.png",
+  Hallel: "Shofar.png",
+  "Bezet Yisrael": "Shofar.png",
+  "Hashem Zecharanu": "Shofar.png",
+  "Ma Ashiv": "Shofar.png",
+  Hodu: "Shofar.png",
+  Ana: "Shofar.png",
+  Kedusha: "Kotel.png",
+  Intentions: "Intentions.png",
+  "Torah Reading": "Chosen.png",
+  Torah: "Reading.png",
+  Health: "Health.png",
+  "Prayer for IDF": "IDF.png",
+  "Returning the Torah": "Return.png",
+  Charity: "Charity.png",
+  "Uva Letzion": "Shofar.png",
+  Aleinu: "War.png",
+  "Ba’Aretz": "Land.mp4",
+  Announcements: "Announcement.png",
+  Mizmor: "Wall.png",
+  Acheinu: "Wall.png",
+  Shabbat: "Shabbat.png"
+};
+
+const getBackgroundForEntry = (entry) => {
+  const namedBackground = namedBackgrounds[entry?.name];
+  if (namedBackground) return `Backgrounds/${namedBackground}`;
+  return entry?.background || dropdownBackgroundById[currentDayId] || buttonBackgroundById[currentSetId] || "";
+};
 
 const preloadBackground = (source) => {
   if (!source) return Promise.resolve(true);
@@ -408,6 +478,15 @@ const preloadBackground = (source) => {
 };
 
 const prepareBackgroundLayer = async (source) => {
+  if (source.toLowerCase().endsWith(".mp4")) {
+    if (slideBackgroundVideoElement.getAttribute("src") !== source) {
+      slideBackgroundVideoElement.src = source;
+      slideBackgroundVideoElement.load();
+    }
+    slideBackgroundVideoElement.play().catch(() => {});
+    return slideBackgroundVideoElement;
+  }
+
   const activeLayer = slideBackgroundElements[activeBackgroundIndex];
   if (activeLayer.getAttribute("src") === source) return activeLayer;
 
@@ -422,7 +501,8 @@ const prepareBackgroundLayer = async (source) => {
   try {
     await nextLayer.decode();
   } catch {
-    if (!nextLayer.complete || !nextLayer.naturalWidth) return null;
+    // Render the requested slide immediately even if a large local image is
+    // still decoding. The browser will replace the layer as it finishes.
   }
   return nextLayer;
 };
@@ -479,6 +559,13 @@ const setSideColor = (image) => {
 
 const showBackgroundLayer = (layer) => {
   if (!layer) return;
+  if (layer === slideBackgroundVideoElement) {
+    slideBackgroundVideoElement.classList.add("is-active");
+    slideBackgroundElements.forEach((element) => element.classList.remove("is-active"));
+    return;
+  }
+
+  slideBackgroundVideoElement.classList.remove("is-active");
   const nextIndex = slideBackgroundElements.indexOf(layer);
   if (nextIndex === activeBackgroundIndex) return;
 
@@ -969,6 +1056,16 @@ const resolveActiveHolidays = async () => {
       nextHolidayFlags.hallel = true;
     }
 
+    if (title.includes("yom yerushalayim")) {
+      nextHolidayFlags.yomYerushalayim = true;
+      nextHolidayFlags.holiday = true;
+    }
+
+    if (title.includes("yom haatzmaut") || title.includes("yom ha'atzmaut")) {
+      nextHolidayFlags.yomHaatzmaut = true;
+      nextHolidayFlags.holiday = true;
+    }
+
     if (title.includes("purim")) {
       nextHolidayFlags.purim = true;
       nextHolidayFlags.holiday = true;
@@ -1043,7 +1140,13 @@ const updateNavigationButtonLabels = () => {
 
 const setSiddurImage = (imageElement, imageSource) => {
   if (imageSource) {
-    imageElement.src = imageSource;
+    const sourceAliases = {
+      "images/Ashdur.png": "Images/Ashkidur.png",
+      "images/Sephardur.png": "Images/Sephardur.png",
+      "images/Transdur.png": "Images/Trans.png",
+      "images/Annodur.png": "Images/Chabadur.png"
+    };
+    imageElement.src = sourceAliases[imageSource] || imageSource;
     setDisplay(imageElement, true);
     return;
   }
@@ -1104,6 +1207,7 @@ const renderCurrentSlide = (preparedBackgroundLayer) => {
     currentSlideEntry = null;
     slideImageElement.removeAttribute("src");
     setDisplay(slideImageElement, false);
+    slideImageElement.classList.remove("is-barechu", "is-small-overlay", "is-kedusha", "is-amidah");
     slideNumberElement.textContent = "0 0 0";
     slideCounterElement.textContent = "0 / 0";
 
@@ -1139,6 +1243,7 @@ const renderCurrentSlide = (preparedBackgroundLayer) => {
 
   slideImageElement.removeAttribute("src");
   setDisplay(slideImageElement, false);
+  slideImageElement.classList.remove("is-barechu", "is-small-overlay", "is-kedusha", "is-amidah");
 
   slideNumberElement.innerHTML = slideTextValues
     .map((value) => {
@@ -1151,6 +1256,18 @@ const renderCurrentSlide = (preparedBackgroundLayer) => {
   slideCounterElement.textContent = `${currentSlideIndex + 1} / ${slidesForSelection.length}`;
 
   const backgroundImage = getBackgroundForEntry(currentEntry);
+  if (currentEntry.overlay) {
+    slideImageElement.src = currentEntry.overlay;
+    slideImageElement.alt = `${currentEntry.name || "Slide"} overlay`;
+    slideImageElement.classList.toggle("is-barechu", currentEntry.name === "Barechu");
+    slideImageElement.classList.toggle(
+      "is-small-overlay",
+      ["Kadosh", "Baruch", "Hodu", "Ana", "Mizmor", "Acheinu"].includes(currentEntry.name)
+    );
+    slideImageElement.classList.toggle("is-kedusha", currentEntry.name === "Kedusha");
+    slideImageElement.classList.toggle("is-amidah", currentEntry.name === "Amidah");
+    setDisplay(slideImageElement, true);
+  }
   showBackgroundLayer(preparedBackgroundLayer);
   // This full-text image has a baked-in page label. Preserve the Sephardic
   // reference from the original slide with a label scaled to the image.
@@ -1160,9 +1277,9 @@ const renderCurrentSlide = (preparedBackgroundLayer) => {
 
   const baseTitle = getSlideTitle(currentEntry, currentSlideIndex);
   const parshaTitle = activeParshaLabel || selectedParshaName;
-  const isParshaReadingSlide = backgroundImage === "backgrounds/30.png";
+  const isParshaReadingSlide = ["backgrounds/30.png", "Backgrounds/Chosen.png"].includes(backgroundImage);
   const titleText = entryIsTorah && isParshaReadingSlide && parshaTitle
-    ? `Parsha: ${parshaTitle}`
+    ? `${baseTitle || "Torah"}\nParsha: ${parshaTitle}`
     : baseTitle;
   slideTitleElement.classList.toggle("is-parsha-reading", entryIsTorah && isParshaReadingSlide && !!parshaTitle);
   setSlideTitle(titleText);

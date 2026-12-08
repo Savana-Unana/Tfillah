@@ -13,6 +13,7 @@ const contentTypes = {
   ".js": "text/javascript; charset=utf-8",
   ".json": "application/json; charset=utf-8",
   ".m4a": "audio/mp4",
+  ".mp4": "video/mp4",
   ".png": "image/png"
 };
 
@@ -31,11 +32,35 @@ const server = createServer((request, response) => {
     return;
   }
 
-  response.writeHead(200, {
+  const fileStats = statSync(filePath);
+  const rangeHeader = request.headers.range;
+  let responseStatus = 200;
+  let streamOptions;
+  let contentLength = fileStats.size;
+  const responseHeaders = {
     "Cache-Control": "no-store",
-    "Content-Type": contentTypes[extname(filePath).toLowerCase()] || "application/octet-stream"
+    "Content-Type": contentTypes[extname(filePath).toLowerCase()] || "application/octet-stream",
+    "Accept-Ranges": "bytes"
+  };
+
+  if (rangeHeader?.startsWith("bytes=")) {
+    const [rangeStart, rangeEnd] = rangeHeader.slice(6).split("-");
+    const start = Number.parseInt(rangeStart, 10);
+    const requestedEnd = rangeEnd ? Number.parseInt(rangeEnd, 10) : fileStats.size - 1;
+    const end = Math.min(Number.isFinite(requestedEnd) ? requestedEnd : fileStats.size - 1, fileStats.size - 1);
+    if (Number.isFinite(start) && start >= 0 && start <= end) {
+      responseStatus = 206;
+      streamOptions = { start, end };
+      contentLength = end - start + 1;
+      responseHeaders["Content-Range"] = `bytes ${start}-${end}/${fileStats.size}`;
+    }
+  }
+
+  responseHeaders["Content-Length"] = contentLength;
+  response.writeHead(responseStatus, {
+    ...responseHeaders
   });
-  createReadStream(filePath).pipe(response);
+  createReadStream(filePath, streamOptions).pipe(response);
 });
 
 server.listen(port, "0.0.0.0", () => {
