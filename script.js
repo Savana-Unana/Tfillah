@@ -1207,7 +1207,7 @@ const renderCurrentSlide = (preparedBackgroundLayer) => {
     currentSlideEntry = null;
     slideImageElement.removeAttribute("src");
     setDisplay(slideImageElement, false);
-    slideImageElement.classList.remove("is-barechu", "is-small-overlay", "is-kedusha", "is-amidah");
+    slideImageElement.classList.remove("is-barechu", "is-kadish", "is-small-overlay", "is-kedusha", "is-amidah");
     slideNumberElement.textContent = "0 0 0";
     slideCounterElement.textContent = "0 / 0";
 
@@ -1243,7 +1243,7 @@ const renderCurrentSlide = (preparedBackgroundLayer) => {
 
   slideImageElement.removeAttribute("src");
   setDisplay(slideImageElement, false);
-  slideImageElement.classList.remove("is-barechu", "is-small-overlay", "is-kedusha", "is-amidah");
+  slideImageElement.classList.remove("is-barechu", "is-kadish", "is-small-overlay", "is-kedusha", "is-amidah");
 
   slideNumberElement.innerHTML = slideTextValues
     .map((value) => {
@@ -1260,6 +1260,7 @@ const renderCurrentSlide = (preparedBackgroundLayer) => {
     slideImageElement.src = currentEntry.overlay;
     slideImageElement.alt = `${currentEntry.name || "Slide"} overlay`;
     slideImageElement.classList.toggle("is-barechu", currentEntry.name === "Barechu");
+    slideImageElement.classList.toggle("is-kadish", currentEntry.name === "Kadish");
     slideImageElement.classList.toggle(
       "is-small-overlay",
       ["Kadosh", "Baruch", "Hodu", "Ana", "Mizmor", "Acheinu"].includes(currentEntry.name)

@@ -321,7 +321,11 @@ button:disabled {
 }
 
 #slideImage.is-barechu {
-  transform: scale(2);
+  transform: scale(1.8);
+}
+
+#slideImage.is-kadish {
+  transform: scale(1.8);
 }
 
 #slideImage.is-small-overlay {

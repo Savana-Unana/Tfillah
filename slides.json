@@ -322,39 +322,30 @@
         },
         {
           "name": "Bezet Yisrael",
-          "slides": [
-            "632",
-            "307",
-            "487"
-          ],
+          "slides": [],
           "audio": "audio/SMimitzraim.m4a",
           "background": "Backgrounds/Shofar.png",
           "title": "Bezet Yisrael בצאת ישראל",
-          "availability": "H"
+          "availability": "H",
+          "overlay": "Images/Bezet.png"
         },
         {
           "name": "Hashem Zecharanu",
-          "slides": [
-            "634",
-            "308",
-            "490"
-          ],
+          "slides": [],
           "audio": "audio/",
           "background": "Backgrounds/Shofar.png",
           "title": "Hashem Zecharanu ה׳ זכרנו",
-          "availability": "H"
+          "availability": "H",
+          "overlay": "Images/Zecharanu.png"
         },
         {
           "name": "Ma Ashiv",
-          "slides": [
-            "636",
-            "309",
-            "492"
-          ],
+          "slides": [],
           "audio": "audio/",
           "background": "Backgrounds/Shofar.png",
           "title": "Ma Ashiv מה אשיב",
-          "availability": "H"
+          "availability": "H",
+          "overlay": "Images/MaAshiv.png"
         },
         {
           "name": "Hodu",
@@ -366,6 +357,17 @@
           "title": "Hodu הודו",
           "availability": "H",
           "overlay": "Images/Hodu.png"
+        },
+        {
+          "name": "Od'cha",
+          "slides": [
+            "N/A"
+          ],
+          "audio": "audio/",
+          "background": "Backgrounds/Shofar.png",
+          "title": "Od'cha אוד'ך",
+          "availability": "H",
+          "overlay": "Images/Od'Cha.png"
         },
         {
           "name": "Ana",
@@ -865,39 +867,30 @@
         },
         {
           "name": "Bezet Yisrael",
-          "slides": [
-            "754",
-            "307",
-            "487"
-          ],
+          "slides": [],
           "audio": "audio/SMimitzraim.m4a",
           "background": "Backgrounds/Shofar.png",
           "title": "Bezet Yisrael בצאת ישראל",
-          "availability": "H"
+          "availability": "H",
+          "overlay": "Images/Bezet.png"
         },
         {
           "name": "Hashem Zecharanu",
-          "slides": [
-            "756",
-            "308",
-            "490"
-          ],
+          "slides": [],
           "audio": "audio/",
           "background": "Backgrounds/Shofar.png",
           "title": "Hashem Zecharanu ה׳ זכרנו",
-          "availability": "H"
+          "availability": "H",
+          "overlay": "Images/Zecharanu.png"
         },
         {
           "name": "Ma Ashiv",
-          "slides": [
-            "758",
-            "309",
-            "492"
-          ],
+          "slides": [],
           "audio": "audio/",
           "background": "Backgrounds/Shofar.png",
           "title": "Ma Ashiv מה אשיב",
-          "availability": "H"
+          "availability": "H",
+          "overlay": "Images/MaAshiv.png"
         },
         {
           "name": "Hodu",
@@ -909,6 +902,17 @@
           "title": "Hodu הודו",
           "availability": "H",
           "overlay": "Images/Hodu.png"
+        },
+        {
+          "name": "Od'cha",
+          "slides": [
+            "N/A"
+          ],
+          "audio": "audio/",
+          "background": "Backgrounds/Shofar.png",
+          "title": "Od'cha אוד'ך",
+          "availability": "H",
+          "overlay": "Images/Od'Cha.png"
         },
         {
           "name": "Ana",
@@ -1414,42 +1418,30 @@
         },
         {
           "name": "Bezet Yisrael",
-          "slides": [
-            "632",
-            "754",
-            "307",
-            "487"
-          ],
+          "slides": [],
           "audio": "audio/SMimitzraim.m4a",
           "background": "Backgrounds/Shofar.png",
           "title": "Bezet Yisrael בצאת ישראל",
-          "availability": "H"
+          "availability": "H",
+          "overlay": "Images/Bezet.png"
         },
         {
           "name": "Hashem Zecharanu",
-          "slides": [
-            "634",
-            "756",
-            "308",
-            "490"
-          ],
+          "slides": [],
           "audio": "audio/",
           "background": "Backgrounds/Shofar.png",
           "title": "Hashem Zecharanu ה׳ זכרנו",
-          "availability": "H"
+          "availability": "H",
+          "overlay": "Images/Zecharanu.png"
         },
         {
           "name": "Ma Ashiv",
-          "slides": [
-            "636",
-            "758",
-            "309",
-            "492"
-          ],
+          "slides": [],
           "audio": "audio/",
           "background": "Backgrounds/Shofar.png",
           "title": "Ma Ashiv מה אשיב",
-          "availability": "H"
+          "availability": "H",
+          "overlay": "Images/MaAshiv.png"
         },
         {
           "name": "Hodu",
@@ -1461,6 +1453,17 @@
           "title": "Hodu הודו",
           "availability": "H",
           "overlay": "Images/Hodu.png"
+        },
+        {
+          "name": "Od'cha",
+          "slides": [
+            "N/A"
+          ],
+          "audio": "audio/",
+          "background": "Backgrounds/Shofar.png",
+          "title": "Od'cha אוד'ך",
+          "availability": "H",
+          "overlay": "Images/Od'Cha.png"
         },
         {
           "name": "Ana",
@@ -1920,80 +1923,6 @@
           "overlay": "Backgrounds/AmidahSephard.png"
         },
         {
-          "name": "Hallel",
-          "slides": [
-            "632",
-            "752",
-            "307",
-            "486"
-          ],
-          "audio": "audio/",
-          "background": "Backgrounds/Shofar.png",
-          "title": "Hallel הלל",
-          "availability": "H"
-        },
-        {
-          "name": "Bezet Yisrael",
-          "slides": [
-            "632",
-            "754",
-            "307",
-            "487"
-          ],
-          "audio": "audio/SMimitzraim.m4a",
-          "background": "Backgrounds/Shofar.png",
-          "title": "Bezet Yisrael בצאת ישראל",
-          "availability": "H"
-        },
-        {
-          "name": "Hashem Zecharanu",
-          "slides": [
-            "634",
-            "756",
-            "308",
-            "490"
-          ],
-          "audio": "audio/",
-          "background": "Backgrounds/Shofar.png",
-          "title": "Hashem Zecharanu ה׳ זכרנו",
-          "availability": "H"
-        },
-        {
-          "name": "Ma Ashiv",
-          "slides": [
-            "636",
-            "758",
-            "309",
-            "492"
-          ],
-          "audio": "audio/",
-          "background": "Backgrounds/Shofar.png",
-          "title": "Ma Ashiv מה אשיב",
-          "availability": "H"
-        },
-        {
-          "name": "Hodu",
-          "slides": [
-            "N/A"
-          ],
-          "audio": "audio/",
-          "background": "Backgrounds/Shofar.png",
-          "title": "Hodu הודו",
-          "availability": "H",
-          "overlay": "Images/Hodu.png"
-        },
-        {
-          "name": "Ana",
-          "slides": [
-            "N/A"
-          ],
-          "audio": "audio/",
-          "background": "Backgrounds/Shofar.png",
-          "title": "Ana אנא",
-          "availability": "H",
-          "overlay": "Images/Ana.png"
-        },
-        {
           "name": "Kedusha",
           "slides": [
             "N/A"
@@ -2013,6 +1942,79 @@
           "background": "Backgrounds/Cohen.png",
           "title": "‎",
           "availability": "A"
+        },
+        {
+          "name": "Hallel",
+          "slides": [
+            "632",
+            "752",
+            "307",
+            "486"
+          ],
+          "audio": "audio/",
+          "background": "Backgrounds/Shofar.png",
+          "title": "Hallel הלל",
+          "availability": "H"
+        },
+        {
+          "name": "Bezet Yisrael",
+          "slides": [],
+          "audio": "audio/SMimitzraim.m4a",
+          "background": "Backgrounds/Shofar.png",
+          "title": "Bezet Yisrael בצאת ישראל",
+          "availability": "H",
+          "overlay": "Images/Bezet.png"
+        },
+        {
+          "name": "Hashem Zecharanu",
+          "slides": [],
+          "audio": "audio/",
+          "background": "Backgrounds/Shofar.png",
+          "title": "Hashem Zecharanu ה׳ זכרנו",
+          "availability": "H",
+          "overlay": "Images/Zecharanu.png"
+        },
+        {
+          "name": "Ma Ashiv",
+          "slides": [],
+          "audio": "audio/",
+          "background": "Backgrounds/Shofar.png",
+          "title": "Ma Ashiv מה אשיב",
+          "availability": "H",
+          "overlay": "Images/MaAshiv.png"
+        },
+        {
+          "name": "Hodu",
+          "slides": [
+            "N/A"
+          ],
+          "audio": "audio/",
+          "background": "Backgrounds/Shofar.png",
+          "title": "Hodu הודו",
+          "availability": "H",
+          "overlay": "Images/Hodu.png"
+        },
+        {
+          "name": "Od'cha",
+          "slides": [
+            "N/A"
+          ],
+          "audio": "audio/",
+          "background": "Backgrounds/Shofar.png",
+          "title": "Od'cha אוד'ך",
+          "availability": "H",
+          "overlay": "Images/Od'Cha.png"
+        },
+        {
+          "name": "Ana",
+          "slides": [
+            "N/A"
+          ],
+          "audio": "audio/",
+          "background": "Backgrounds/Shofar.png",
+          "title": "Ana אנא",
+          "availability": "H",
+          "overlay": "Images/Ana.png"
         },
         {
           "name": "Avinu Malkeinu",
